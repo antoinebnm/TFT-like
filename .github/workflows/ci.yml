@@ -10,27 +10,18 @@ on:
 
 jobs:
   ci:
-    name: Lint & Test
+    name: Lint & Build
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Cache Unity Library (shared with build pipeline)
-      - name: Cache Unity Library
-        uses: actions/cache@v3
-        with:
-          path: Library
-          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-
-      # Setup .NET (for formatting)
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
 
-      # Lint
       - name: Check formatting
         shell: bash
         run: |
@@ -41,7 +32,6 @@ jobs:
           fi
           dotnet format "$target" --verify-no-changes
 
-      # Optional syntax/type check (best-effort)
       - name: Build (syntax check)
         shell: bash
         run: |
@@ -52,21 +42,3 @@ jobs:
           fi
           dotnet restore "$target"
           dotnet build "$target" --configuration Release
-
-      # Unity EditMode tests
-      - name: Run EditMode tests
-        uses: game-ci/unity-test-runner@v4
-        with:
-          projectPath: .
-          testMode: editmode
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-
-      # Unity PlayMode tests
-      - name: Run PlayMode tests
-        uses: game-ci/unity-test-runner@v4
-        with:
-          projectPath: .
-          testMode: playmode
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

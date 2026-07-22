@@ -36,7 +36,10 @@ public class KeyboardDetection : MonoBehaviour
 
         if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            spawner.SpawnChampion(exampleSpawnableUnitData);
+            if (spawner == null || exampleSpawnableUnitData == null)
+                Debug.LogWarning("KeyboardDetection: spawner or exampleSpawnableUnitData is not set.");
+            else
+                spawner.SpawnChampion(exampleSpawnableUnitData);
         }
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)

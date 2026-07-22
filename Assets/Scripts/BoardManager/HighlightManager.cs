@@ -3,6 +3,8 @@ using UnityEngine;
 public static class HighlightManager
 {
     private static IUnitHolder previewTile;
+    private static Renderer previewRenderer;
+    private static readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
 
     public static void UpdateSnapPreview(Camera cam, LayerMask layerMask)
     {
@@ -29,10 +31,15 @@ public static class HighlightManager
         if (tile == null)
             return;
 
-        Renderer renderer = tile.GetTransform().GetComponentInChildren<Renderer>();
-
-        if (renderer != null)
-            renderer.material.color = Color.green;
+        Renderer rend = tile.GetTransform().GetComponentInChildren<Renderer>();
+        if (rend != null)
+        {
+            previewRenderer = rend;
+            // Set both property names: _BaseColor (URP) and _Color (Standard/Legacy)
+            _block.SetColor("_BaseColor", Color.green);
+            _block.SetColor("_Color", Color.green);
+            rend.SetPropertyBlock(_block);
+        }
     }
 
     public static void ClearHighlight()
@@ -40,9 +47,11 @@ public static class HighlightManager
         if (previewTile == null)
             return;
 
-        Renderer renderer = previewTile.GetTransform().GetComponentInChildren<Renderer>();
-        if (renderer != null)
-            renderer.material.color = Color.white;
+        if (previewRenderer != null)
+        {
+            previewRenderer.SetPropertyBlock(null);
+            previewRenderer = null;
+        }
 
         previewTile = null;
     }

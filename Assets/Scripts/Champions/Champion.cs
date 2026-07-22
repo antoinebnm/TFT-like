@@ -41,8 +41,9 @@ public class Champion : MonoBehaviour
             Destroy(go);
             return true;
         }
-        catch
+        catch (System.Exception e)
         {
+            Debug.LogError($"SellChampion failed: {e}");
             return false;
         }
     }

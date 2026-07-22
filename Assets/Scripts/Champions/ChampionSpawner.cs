@@ -6,6 +6,18 @@ public class ChampionSpawner : MonoBehaviour
 
     public bool SpawnChampion(ChampionData data)
     {
+        if (data == null || data.modelPrefab == null)
+        {
+            Debug.LogError("ChampionData or modelPrefab is null.");
+            return false;
+        }
+
+        if (gridManager == null)
+        {
+            Debug.LogError("ChampionSpawner: GridManager reference is not set.");
+            return false;
+        }
+
         BenchSlot slot = gridManager.GetFirstAvailableBenchTile();
 
         if (slot != null)

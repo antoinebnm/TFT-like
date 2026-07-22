@@ -26,6 +26,12 @@ public class ChampionDragHandler : MonoBehaviour
     {
         champion = GetComponent<Champion>();
         boardLayerMask = LayerMask.GetMask("Board");
+        MouseDetection.RegisterDragHandler(this);
+    }
+
+    private void OnDestroy()
+    {
+        MouseDetection.UnregisterDragHandler(this);
     }
 
     public void StartDrag(Camera camera, Vector2 mousePos)
