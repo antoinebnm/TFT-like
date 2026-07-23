@@ -53,7 +53,6 @@
     <Compile Include="Assets/Core/SceneLoader.cs" />
     <Compile Include="Assets/Scripts/Champions/ChampionSpawner.cs" />
     <Compile Include="Assets/Scripts/Champions/ChampionDragHandler.cs" />
-    <Compile Include="Assets/Scripts/BoardManager/EnemyBoardManager.cs" />
     <Compile Include="Assets/Scripts/BoardManager/HighlightManager.cs" />
     <Compile Include="Assets/Scripts/BoardManager/BenchSlot.cs" />
     <Compile Include="Assets/Scripts/BoardManager/BoardTile.cs" />
