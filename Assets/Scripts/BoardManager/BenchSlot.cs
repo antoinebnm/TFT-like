@@ -22,11 +22,7 @@ public class BenchSlot : MonoBehaviour, IUnitHolder
     public void SetChampion(Champion champ)
     {
         champion = champ;
-        champ.transform.position = new Vector3(
-            transform.position.x,
-            transform.position.y,
-            champ.transform.position.z
-        );
+        champ.transform.position = new Vector3(transform.position.x, transform.position.y, champ.transform.position.z);
     }
 
     public Champion GetChampion()

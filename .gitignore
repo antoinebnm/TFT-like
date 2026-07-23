@@ -60,7 +60,7 @@ ExportedObj/
 *.VC.db
 
 !tft.slnx
-!Assembly-CSharp.csproj
+#!Assembly-CSharp.csproj
 
 # Unity3D generated meta files
 *.pidb.meta

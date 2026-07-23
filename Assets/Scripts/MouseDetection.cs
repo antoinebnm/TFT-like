@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,6 +8,19 @@ public class MouseDetection : MonoBehaviour
 
     public Camera PrimaryCamera;
     public Vector2 MousePosition { get; private set; }
+
+    private static readonly List<ChampionDragHandler> _dragHandlers = new List<ChampionDragHandler>();
+
+    public static void RegisterDragHandler(ChampionDragHandler handler)
+    {
+        if (!_dragHandlers.Contains(handler))
+            _dragHandlers.Add(handler);
+    }
+
+    public static void UnregisterDragHandler(ChampionDragHandler handler)
+    {
+        _dragHandlers.Remove(handler);
+    }
 
     protected void Awake()
     {
@@ -36,13 +50,10 @@ public class MouseDetection : MonoBehaviour
             }
         }
 
-        // End drag on release (global safety)
+        // End drag on release (global safety — iterate cached list, no FindObjectsByType)
         if (Mouse.current.leftButton.wasReleasedThisFrame)
         {
-            ChampionDragHandler[] all = FindObjectsByType<ChampionDragHandler>(
-                FindObjectsSortMode.None
-            );
-            foreach (var d in all)
+            foreach (var d in _dragHandlers)
             {
                 d.ForceStopDrag();
             }
