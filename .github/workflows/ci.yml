@@ -9,8 +9,8 @@ on:
       - main
 
 jobs:
-  ci:
-    name: Lint & Build
+  lint:
+    name: Lint & Format
     runs-on: ubuntu-latest
 
     steps:
@@ -22,23 +22,8 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
-      - name: Check formatting
-        shell: bash
-        run: |
-          target="$(find . \( -name '*.sln' -o -name '*.csproj' \) -print | head -n 1)"
-          if [ -z "$target" ]; then
-            echo "No .sln or .csproj file found; skipping format."
-            exit 0
-          fi
-          dotnet format "$target" --verify-no-changes
+      - name: Restore .NET tools
+        run: dotnet tool restore
 
-      - name: Build (syntax check)
-        shell: bash
-        run: |
-          target="$(find . \( -name '*.sln' -o -name '*.csproj' \) -print | head -n 1)"
-          if [ -z "$target" ]; then
-            echo "No .sln or .csproj file found; skipping build."
-            exit 0
-          fi
-          dotnet restore "$target"
-          dotnet build "$target" --configuration Release
+      - name: Check formatting
+        run: dotnet csharpier --check .

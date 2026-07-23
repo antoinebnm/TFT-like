@@ -2,7 +2,7 @@
 
 echo "Running formatter..."
 
-dotnet format Assembly-CSharp.csproj
+dotnet csharpier .
 
 if [ $? -ne 0 ]; then
     echo "Formatting failed."
