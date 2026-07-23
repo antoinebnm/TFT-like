@@ -2,7 +2,7 @@
 
 echo "Running formatter..."
 
-dotnet csharpier .
+dotnet csharpier format .
 
 if [ $? -ne 0 ]; then
     echo "Formatting failed."
