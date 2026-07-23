@@ -165,11 +165,7 @@ public class GridManager : MonoBehaviour
             xPos += (benchOffset / 2f) - 2;
 
             // Instantiate and store in array
-            Vector3 worldPos = new Vector3(
-                baseXWorldPos + worldXPos + xPos,
-                baseYWorldPos + worldYPos,
-                0
-            );
+            Vector3 worldPos = new Vector3(baseXWorldPos + worldXPos + xPos, baseYWorldPos + worldYPos, 0);
             GameObject go = Instantiate(rectPrefab, worldPos, Quaternion.identity, transform);
             go.transform.localScale = new Vector3(benchScaleFactor, benchScaleFactor, 1);
 
