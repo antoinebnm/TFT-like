@@ -242,7 +242,7 @@ public class ShopUI : MonoBehaviour
 
         card.traitLabel = NewText("Traits", root, "", 13, MutedColor, TextAlignmentOptions.Center);
         Place(card.traitLabel.rectTransform, new Vector2(0, -4), new Vector2(140, 40));
-        card.traitLabel.enableWordWrapping = true;
+        card.traitLabel.textWrappingMode = TextWrappingModes.NoWrap;
 
         card.costLabel = NewText("Cost", root, "", 22, GoldColor, TextAlignmentOptions.Center);
         Place(card.costLabel.rectTransform, new Vector2(0, -44), new Vector2(140, 28));
@@ -400,7 +400,7 @@ public class ShopUI : MonoBehaviour
         text.color = color;
         text.alignment = align;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Ellipsis;
         return text;
     }
