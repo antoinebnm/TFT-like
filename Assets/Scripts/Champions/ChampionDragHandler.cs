@@ -1,8 +1,15 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Champion))]
 public class ChampionDragHandler : MonoBehaviour
 {
+    /// <summary>Raised when any champion starts being dragged.</summary>
+    public static event Action<Champion> OnDragBegan;
+
+    /// <summary>Raised when any champion drag ends (placed, sold or reset).</summary>
+    public static event Action<Champion> OnDragEnded;
+
     private Champion champion;
 
     private Camera cam;
@@ -53,6 +60,8 @@ public class ChampionDragHandler : MonoBehaviour
 
         Vector3 world = ScreenToWorldOnPlane(mousePos);
         offset = transform.position - world;
+
+        OnDragBegan?.Invoke(champion);
     }
 
     public void ForceStopDrag()
@@ -61,6 +70,7 @@ public class ChampionDragHandler : MonoBehaviour
             return;
         isDragging = false;
         TryPlace();
+        OnDragEnded?.Invoke(champion);
     }
 
     private void Update()
@@ -94,6 +104,17 @@ public class ChampionDragHandler : MonoBehaviour
         if (MouseDetection.Instance == null || cam == null)
         {
             ResetPosition();
+            return;
+        }
+
+        // Dropping over the shop sells the champion instead of placing it.
+        Vector2 screenPos = MouseDetection.Instance.MousePosition;
+        if (ShopUI.Instance != null && ShopUI.Instance.IsPointerOverSellZone(screenPos))
+        {
+            HighlightManager.ClearHighlight();
+            if (ShopUI.Instance.SellChampion(champion))
+                return; // champion sold & destroyed; nothing to place
+            ResetPosition(); // sell failed - snap back to origin
             return;
         }
 

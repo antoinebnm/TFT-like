@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 5911360459941912584}
   - component: {fileID: 1946123745841966434}
   m_Layer: 7
-  m_Name: HumanoidPrefab
+  m_Name: RangerPrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69,7 +69,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9452ae1262a74094f8a68013fbcd1834, type: 2}
+  - {fileID: 2100000, guid: 4459fff084dd84526ab8fd5082d2eacb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -142,3 +142,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9f4a29e323104056afd8d2230289f6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChampionDragHandler
+  gridManager: {fileID: 0}

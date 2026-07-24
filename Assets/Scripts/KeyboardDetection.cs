@@ -6,6 +6,7 @@ public class KeyboardDetection : MonoBehaviour
     public static KeyboardDetection Instance;
     public Camera PrimaryCamera;
     public Canvas menuCanva;
+    public ShopManager shopManager;
     public ChampionSpawner spawner;
     public ChampionData exampleSpawnableUnitData;
 
@@ -30,7 +31,7 @@ public class KeyboardDetection : MonoBehaviour
             {
                 Champion champion = hit.collider.GetComponent<Champion>();
                 if (champion != null)
-                    champion.SellChampion();
+                    shopManager.SellChampion(champion);
             }
         }
 

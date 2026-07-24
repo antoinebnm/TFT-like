@@ -13,6 +13,9 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class ShopUI : MonoBehaviour
 {
+    /// <summary>Set in Awake; lets the drag handler query the sell zone without wiring.</summary>
+    public static ShopUI Instance { get; private set; }
+
     [SerializeField]
     private ShopManager shop;
 
@@ -53,8 +56,13 @@ public class ShopUI : MonoBehaviour
     private Button buyXpButton;
     private Card[] cards;
 
+    private RectTransform bar;
+    private GameObject sellOverlay;
+    private TMP_Text sellLabel;
+
     private void Awake()
     {
+        Instance = this;
         if (shop == null)
             shop = FindFirstObjectByType<ShopManager>();
         if (economy == null)
@@ -76,6 +84,8 @@ public class ShopUI : MonoBehaviour
 
         shop.OnShopChanged += RefreshShop;
         economy.OnChanged += RefreshEconomy;
+        ChampionDragHandler.OnDragBegan += EnterSellMode;
+        ChampionDragHandler.OnDragEnded += ExitSellMode;
 
         RefreshShop();
         RefreshEconomy();
@@ -83,10 +93,14 @@ public class ShopUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instance == this)
+            Instance = null;
         if (shop != null)
             shop.OnShopChanged -= RefreshShop;
         if (economy != null)
             economy.OnChanged -= RefreshEconomy;
+        ChampionDragHandler.OnDragBegan -= EnterSellMode;
+        ChampionDragHandler.OnDragEnded -= ExitSellMode;
     }
 
     #region Build
@@ -105,7 +119,7 @@ public class ShopUI : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
 
         // --- Bottom bar ---
-        RectTransform bar = NewRect("ShopBar", canvasGo.transform);
+        bar = NewRect("ShopBar", canvasGo.transform);
         bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f);
         bar.pivot = new Vector2(0.5f, 0f);
         bar.anchoredPosition = new Vector2(0, 22);
@@ -116,6 +130,27 @@ public class ShopUI : MonoBehaviour
         BuildInfoCluster(bar);
         BuildCards(bar);
         BuildRerollButton(bar);
+        BuildSellOverlay(bar);
+    }
+
+    /// <summary>Full-bar red overlay shown while dragging a champion; drop here to sell.</summary>
+    private void BuildSellOverlay(RectTransform bar)
+    {
+        RectTransform overlay = NewRect("SellOverlay", bar);
+        overlay.anchorMin = Vector2.zero;
+        overlay.anchorMax = Vector2.one;
+        overlay.offsetMin = overlay.offsetMax = Vector2.zero;
+        Image bg = AddImage(overlay, new Color(0.65f, 0.11f, 0.13f, 0.92f));
+        bg.raycastTarget = false;
+
+        sellLabel = NewText("SellLabel", overlay, "SELL", 40, Color.white, TextAlignmentOptions.Center);
+        sellLabel.fontStyle = FontStyles.Bold;
+        sellLabel.rectTransform.anchorMin = Vector2.zero;
+        sellLabel.rectTransform.anchorMax = Vector2.one;
+        sellLabel.rectTransform.offsetMin = sellLabel.rectTransform.offsetMax = Vector2.zero;
+
+        sellOverlay = overlay.gameObject;
+        sellOverlay.SetActive(false);
     }
 
     /// <summary>Left cluster: gold, level, XP bar and the buy-XP button.</summary>
@@ -296,6 +331,32 @@ public class ShopUI : MonoBehaviour
         foreach (Card card in cards)
             card.button.interactable = card.cost > 0 && economy.CanAfford(card.cost);
     }
+    #endregion
+
+    #region Sell zone
+    private void EnterSellMode(Champion champ)
+    {
+        if (sellOverlay == null)
+            return;
+        int refund = (champ != null && champ.data != null) ? champ.data.cost : 0;
+        sellLabel.text = $"SELL  +{refund}g";
+        sellOverlay.SetActive(true);
+    }
+
+    private void ExitSellMode(Champion champ)
+    {
+        if (sellOverlay != null)
+            sellOverlay.SetActive(false);
+    }
+
+    /// <summary>True when the screen point falls over the shop bar (the sell drop zone).</summary>
+    public bool IsPointerOverSellZone(Vector2 screenPos)
+    {
+        return bar != null && RectTransformUtility.RectangleContainsScreenPoint(bar, screenPos, null);
+    }
+
+    /// <summary>Sells a champion through the shop (refund gold + return copy to the pool).</summary>
+    public bool SellChampion(Champion champ) => shop != null && shop.SellChampion(champ);
     #endregion
 
     #region UI helpers
