@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 276d118429b8749ceba42800cd38af74, type: 3}
+  m_Name: Mage
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  unitName: Mage
+  cost: 4
+  level: 1
+  baseHealth: 80
+  baseDamageResistance: 15
+  baseAttackDamage: 50
+  attackRange: 4
+  modelPrefab: {fileID: 3529143724304441270, guid: e16a844878ed34da59178de763c7bc42, type: 3}
+  traits:
+  - Elve
+  - Mage
