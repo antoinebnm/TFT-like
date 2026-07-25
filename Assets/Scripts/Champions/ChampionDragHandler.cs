@@ -1,8 +1,15 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Champion))]
 public class ChampionDragHandler : MonoBehaviour
 {
+    /// <summary>Raised when any champion starts being dragged.</summary>
+    public static event Action<Champion> OnDragBegan;
+
+    /// <summary>Raised when any champion drag ends (placed, sold or reset).</summary>
+    public static event Action<Champion> OnDragEnded;
+
     private Champion champion;
 
     private Camera cam;
@@ -21,6 +28,13 @@ public class ChampionDragHandler : MonoBehaviour
 
     [SerializeField]
     private GridManager gridManager;
+
+    [SerializeField]
+    private PlayerEconomy playerEconomy;
+
+    [Header("Debug")] // DEBUG: Allow to bypass the grid limit
+    [SerializeField]
+    private bool bypassBoardLimit = false;
 
     private void Awake()
     {
@@ -53,6 +67,8 @@ public class ChampionDragHandler : MonoBehaviour
 
         Vector3 world = ScreenToWorldOnPlane(mousePos);
         offset = transform.position - world;
+
+        OnDragBegan?.Invoke(champion);
     }
 
     public void ForceStopDrag()
@@ -61,6 +77,7 @@ public class ChampionDragHandler : MonoBehaviour
             return;
         isDragging = false;
         TryPlace();
+        OnDragEnded?.Invoke(champion);
     }
 
     private void Update()
@@ -78,6 +95,22 @@ public class ChampionDragHandler : MonoBehaviour
         HighlightManager.UpdateSnapPreview(cam, boardLayerMask);
     }
 
+    private int CountChampionsOnBoard()
+    {
+        int count = 0;
+        // Count only board tiles (7x4), not bench
+        for (int x = 0; x < 7; x++)
+        {
+            for (int y = 0; y < 4; y++)
+            {
+                BoardTile tile = gridManager.GetTileAt(x, y);
+                if (tile != null && tile.IsOccupied())
+                    count++;
+            }
+        }
+        return count;
+    }
+
     private Vector3 ScreenToWorldOnPlane(Vector2 mousePos)
     {
         Ray ray = cam.ScreenPointToRay(mousePos);
@@ -89,11 +122,40 @@ public class ChampionDragHandler : MonoBehaviour
         return transform.position;
     }
 
+    private bool CanPlaceChampion(IUnitHolder targetTile)
+    {
+        // Can't place on occupied tiles without swapping
+        if (targetTile.IsOccupied())
+            return true; // Swap is allowed
+
+        // Count champions currently on the board (excluding bench)
+        int championsOnBoard = CountChampionsOnBoard();
+
+        if (championsOnBoard >= playerEconomy.Level)
+        {
+            Debug.LogWarning($"Cannot place champion. Max units allowed: {playerEconomy.Level}");
+            return false;
+        }
+
+        return true;
+    }
+
     void TryPlace()
     {
         if (MouseDetection.Instance == null || cam == null)
         {
             ResetPosition();
+            return;
+        }
+
+        // Dropping over the shop sells the champion instead of placing it.
+        Vector2 screenPos = MouseDetection.Instance.MousePosition;
+        if (ShopUI.Instance != null && ShopUI.Instance.IsPointerOverSellZone(screenPos))
+        {
+            HighlightManager.ClearHighlight();
+            if (ShopUI.Instance.SellChampion(champion))
+                return; // champion sold & destroyed; nothing to place
+            ResetPosition(); // sell failed - snap back to origin
             return;
         }
 
@@ -105,6 +167,11 @@ public class ChampionDragHandler : MonoBehaviour
 
             if (targetTile != null)
             {
+                if (!targetTile.IsOccupied() && !CanPlaceChampion(targetTile) && !bypassBoardLimit)
+                {
+                    ResetPosition();
+                    return;
+                }
                 if (!targetTile.IsOccupied())
                     MoveTo(targetTile);
                 else

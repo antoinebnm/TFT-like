@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
   unitName: Sniper
   cost: 2
+  level: 1
   baseHealth: 60
   baseDamageResistance: 10
   baseAttackDamage: 40
   attackRange: 4
-  modelPrefab: {fileID: 3529143724304441270, guid: bcfd9cbc7fdea4f7fa31f3866c9f4a4b, type: 3}
+  modelPrefab: {fileID: 3529143724304441270, guid: 6e9625b106283402fb52a2e52464a2f3, type: 3}
   traits:
   - Military
   - Sniper
