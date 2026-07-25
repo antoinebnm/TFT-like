@@ -29,6 +29,13 @@ public class ChampionDragHandler : MonoBehaviour
     [SerializeField]
     private GridManager gridManager;
 
+    [SerializeField]
+    private PlayerEconomy playerEconomy;
+
+    [Header("Debug")] // DEBUG: Allow to bypass the grid limit
+    [SerializeField]
+    private bool bypassBoardLimit = false;
+
     private void Awake()
     {
         champion = GetComponent<Champion>();
@@ -88,6 +95,22 @@ public class ChampionDragHandler : MonoBehaviour
         HighlightManager.UpdateSnapPreview(cam, boardLayerMask);
     }
 
+    private int CountChampionsOnBoard()
+    {
+        int count = 0;
+        // Count only board tiles (7x4), not bench
+        for (int x = 0; x < 7; x++)
+        {
+            for (int y = 0; y < 4; y++)
+            {
+                BoardTile tile = gridManager.GetTileAt(x, y);
+                if (tile != null && tile.IsOccupied())
+                    count++;
+            }
+        }
+        return count;
+    }
+
     private Vector3 ScreenToWorldOnPlane(Vector2 mousePos)
     {
         Ray ray = cam.ScreenPointToRay(mousePos);
@@ -97,6 +120,24 @@ public class ChampionDragHandler : MonoBehaviour
             return ray.GetPoint(distance);
         }
         return transform.position;
+    }
+
+    private bool CanPlaceChampion(IUnitHolder targetTile)
+    {
+        // Can't place on occupied tiles without swapping
+        if (targetTile.IsOccupied())
+            return true; // Swap is allowed
+
+        // Count champions currently on the board (excluding bench)
+        int championsOnBoard = CountChampionsOnBoard();
+
+        if (championsOnBoard >= playerEconomy.Level)
+        {
+            Debug.LogWarning($"Cannot place champion. Max units allowed: {playerEconomy.Level}");
+            return false;
+        }
+
+        return true;
     }
 
     void TryPlace()
@@ -126,6 +167,11 @@ public class ChampionDragHandler : MonoBehaviour
 
             if (targetTile != null)
             {
+                if (!targetTile.IsOccupied() && !CanPlaceChampion(targetTile) && !bypassBoardLimit)
+                {
+                    ResetPosition();
+                    return;
+                }
                 if (!targetTile.IsOccupied())
                     MoveTo(targetTile);
                 else
